@@ -1,0 +1,64 @@
+spring:
+  application:
+    name: card-transaction-system
+  
+  # Configurações do Kafka
+  kafka:
+    bootstrap-servers: localhost:9092
+    
+    # Configuração do Producer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+      properties:
+        # Configurações adicionais para garantir entrega
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+    
+    # Configuração do Consumer
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      group-id: card-transaction-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      properties:
+        # Permite desserializar qualquer classe
+        spring.json.trusted.packages: "*"
+    
+    # Configuração do Listener
+    listener:
+      ack-mode: manual
+
+# Configurações da aplicação
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+# Configurações de segurança e JWT
+security:
+  jwt:
+    secret: "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970"
+    expiration: 86400000  # 24 horas em millisegundos
+
+# Tópicos Kafka
+kafka:
+  topics:
+    transaction-authorized: transaction.authorized
+    transaction-captured: transaction.captured
+    transaction-refunded: transaction.refunded
+    balance-updated: balance.updated
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.banking.cardtransaction: DEBUG
+    org.springframework.kafka: INFO
+    org.apache.kafka: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
