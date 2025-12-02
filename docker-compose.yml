@@ -10,6 +10,8 @@ services:
       ZOOKEEPER_TICK_TIME: 2000
     ports:
       - "2181:2181"
+    mem_limit: 256m          # ← ADICIONADO
+    mem_reservation: 128m    # ← ADICIONADO
     networks:
       - banking-network
 
@@ -30,10 +32,13 @@ services:
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"  # ← ADICIONADO (limita heap do Kafka)
+    mem_limit: 768m          # ← ADICIONADO
+    mem_reservation: 512m    # ← ADICIONADO
     networks:
       - banking-network
 
-  # Kafka UI (opcional, mas muito útil para visualizar tópicos e mensagens)
+  # Kafka UI
   kafka-ui:
     image: provectuslabs/kafka-ui:latest
     container_name: kafka-ui
@@ -45,6 +50,8 @@ services:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
       KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
+    mem_limit: 256m          # ← ADICIONADO
+    mem_reservation: 128m    # ← ADICIONADO
     networks:
       - banking-network
 
